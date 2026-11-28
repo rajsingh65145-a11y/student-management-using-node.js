@@ -1,11 +1,22 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const studentRoutes = require("./routes/studentRoutes");
 require("dotenv").config();
-const Student = require("./models/Student");
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());// middleware intialise//
+app.use("/students", studentRoutes);
+
+
+
+// Set EJS as the view engine
+app.set("view engine", "ejs");
+//Matlab: public folder mein rakhi CSS, images aur browser-side JavaScript files ko browser access kar sakta hai.
+app.use(express.static("public"));
+
+// Set views folder
+app.set("views", "./views");
 
 // MongoDB se connect karne ke liye async function
 async function connectDB() {
@@ -14,7 +25,9 @@ async function connectDB() {
         console.log("MongoDB connected successfully!");
 
         // Database connect hone ke baad server start hoga
-       
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
     } catch (error) {
         console.error("MongoDB connection failed:", error.message);
     }
@@ -25,22 +38,40 @@ app.get("/", (req, res) => {
     res.send("Student Management API is running!");
 });
 
-app.post("/students", async (req, res) => {
+
+
+
+
+
+/*const Student = require("../models/Student");
+
+// Create a new student
+const createStudent = async (req, res) => {
     try {
-        // Request body se student details lo
+        // Request body se student create karo
         const student = new Student(req.body);
 
-        // MongoDB mein save karo
+        // Student ko database mein save karo
         const savedStudent = await student.save();
 
         res.status(201).json(savedStudent);
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        res.status(400).json({
+            error: error.message
+        });
     }
-});
+};
+Controller function ko export karo
+module.exports = {
+    createStudent
+};*/
 
 
-// Get all students
+
+
+
+
+/*// Get all students
 app.get("/students", async (req, res) => {
     try {
         // Database se saare students fetch karo
@@ -54,7 +85,8 @@ app.get("/students", async (req, res) => {
         });
     }
 });
-
+ 
+/*
 // Get a single student by ID
 app.get("/students/:id", async (req, res) => {
     try {
@@ -75,36 +107,10 @@ app.get("/students/:id", async (req, res) => {
     }
 });
 
-
-// Update student by ID
-app.patch("/students/:id", async (req, res) => {
-    try {
-        const updatedStudent = await Student.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            {
-                new: true,
-                runValidators: true
-            }
-        );
-
-        if (!updatedStudent) {
-            return res.status(404).json({
-                message: "Student not found"
-            });
-        }
-
-        res.status(200).json(updatedStudent);
-
-    } catch (error) {
-        res.status(400).json({
-            error: error.message
-        });
-    }
-});
+ */
 
 
-// Delete student by ID
+/*/ Delete student by ID
 app.delete("/students/:id", async (req, res) => {
     try {
         const deletedStudent = await Student.findByIdAndDelete(
@@ -128,12 +134,12 @@ app.delete("/students/:id", async (req, res) => {
         });
     }
 });
+ */
 
+app.get("/dashboard", (req, res) => {
+    res.render("dashboard", {
+        name: "Raj",
+        message: "Welcome to Student Management!"
+    });
+});
 connectDB();
-
-
-
-
- app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT}`);
-        });

@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "start": "nodemon server.jsx"
+    "start": "nodemon server.js"
   },
   "keywords": [],
   "author": "",
@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
     "express": "^5.3.0",
     "mongoose": "^9.13.1",
     "nodemon": "^3.1.14"
