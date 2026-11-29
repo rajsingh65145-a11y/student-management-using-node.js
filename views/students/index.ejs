@@ -2,32 +2,92 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Students</title>
     <link rel="stylesheet" href="/css/style.css">
-    <title>Students</title>
 </head>
 <body>
-    <h1>All Students</h1>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Age</th>
-                <th>Course</th>
-            </tr>
-        </thead>
+<div class="dashboard-layout">
 
-        <tbody>
-            <% students.forEach((student) => { %>
-                <tr>
-                    <td><%= student.name %></td>
-                    <td><%= student.email %></td>
-                    <td><%= student.age %></td>
-                    <td><%= student.course %></td>
-                </tr>
-            <% }); %>
-        </tbody>
-    </table>
+    <aside class="sidebar">
+        <div class="logo">Student<span>Hub.</span></div>
+        <h4>Menu</h4>
+        <a href="/students/dashboard">Dashboard</a>
+        <a href="/students/page" class="active">All Students</a>
+        <a href="/students/add">Add Student</a>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>All Students</h1>
+                <p>Manage your student records.</p>
+            </div>
+
+            <a href="/students/add" class="btn btn-primary">+ Add Student</a>
+        </div>
+
+        <div class="section">
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Age</th>
+                            <th>Course</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% if (students.length === 0) { %>
+                            <tr>
+                                <td colspan="5">No students found.</td>
+                            </tr>
+                        <% } %>
+
+                        <% students.forEach((student) => { %>
+                            <tr>
+                                <td><%= student.name %></td>
+                                <td><%= student.email %></td>
+                                <td><%= student.age %></td>
+                                <td><%= student.course %></td>
+
+                                <td>
+                                    <div class="actions">
+
+                                        <a href="/students/edit/<%= student._id %>"
+                                           class="btn btn-edit">Edit</a>
+
+                                        <form action="/students/delete/<%= student._id %>"
+                                              method="POST"
+                                              onsubmit="return confirm('Delete this student?')">
+
+                                            <button class="btn btn-delete" type="submit">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
 </body>
 </html>

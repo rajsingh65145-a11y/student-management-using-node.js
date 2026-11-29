@@ -89,6 +89,93 @@ const renderStudentsPage = async (req, res) => {
     }
 };
 
+// Show the Add Student form
+const renderAddStudentPage = (req, res) => {
+    res.render("students/add");
+};
+
+// Handle Add Student form submission
+const addStudentFromForm = async (req, res) => {
+    try {
+        const student = new Student(req.body);
+
+        await student.save();
+
+        res.redirect("/students/page");
+    } catch (error) {
+        res.status(400).send(error.message);
+    }
+};
+
+// Show edit student form
+const renderEditStudentPage = async (req, res) => {
+    try {
+        const student = await Student.findById(req.params.id);
+
+        if (!student) {
+            return res.status(404).send("Student not found");
+        }
+
+        res.render("students/edit", { student });
+    } catch (error) {
+        res.status(400).send(error.message);
+    }
+};
+
+// Update student from EJS form
+const updateStudentFromForm = async (req, res) => {
+    try {
+        const student = await Student.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
+
+        if (!student) {
+            return res.status(404).send("Student not found");
+        }
+
+        res.redirect("/students/page");
+    } catch (error) {
+        res.status(400).send(error.message);
+    }
+};
+// Delete student from EJS page
+const deleteStudentFromForm = async (req, res) => {
+    try {
+        const student = await Student.findByIdAndDelete(req.params.id);
+
+        if (!student) {
+            return res.status(404).send("Student not found");
+        }
+
+        res.redirect("/students/page");
+    } catch (error) {
+        res.status(400).send(error.message);
+    }
+};
+
+const renderDashboard = async (req, res) => {
+    try {
+        const totalStudents = await Student.countDocuments();
+
+        const courses = await Student.distinct("course");
+
+        const recentStudents = await Student.find()
+            .sort({ _id: -1 })
+            .limit(5);
+
+        res.render("dashboard", {
+            totalStudents,
+            totalCourses: courses.length,
+            recentStudents
+        });
+
+    } catch (error) {
+        res.status(500).send(error.message);
+    }
+};
+
 // Controller function ko export karo
 
 module.exports = {
@@ -97,5 +184,11 @@ module.exports = {
     getStudentById,
     updateStudent,
     deleteStudent,
-    renderStudentsPage 
+    renderStudentsPage ,
+    renderAddStudentPage,
+    addStudentFromForm,
+    renderEditStudentPage,
+    updateStudentFromForm,
+    deleteStudentFromForm,
+    renderDashboard
 };

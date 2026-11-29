@@ -1,11 +1,14 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const studentRoutes = require("./routes/studentRoutes");
+const Student = require("./models/Student");
 require("dotenv").config();
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());// middleware intialise//
+app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true }));
 app.use("/students", studentRoutes);
 
 
@@ -136,10 +139,30 @@ app.delete("/students/:id", async (req, res) => {
 });
  */
 
-app.get("/dashboard", (req, res) => {
-    res.render("dashboard", {
-        name: "Raj",
-        message: "Welcome to Student Management!"
-    });
+
+
+// Dashboard route: database se stats aur recent students fetch karke dashboard.ejs ko bhejna
+app.get("/dashboard", async (req, res) => {
+    try {
+        // Total students count nikalna
+        const totalStudents = await Student.countDocuments();
+
+        // Unique courses ki list nikal kar unka count lena
+        const courses = await Student.distinct("course");
+        const totalCourses = courses.length;
+
+        // Latest 5 added students fetch karna (_id descending order mein)
+        const recentStudents = await Student.find().sort({ _id: -1 }).limit(5);
+
+        // dashboard.ejs ko teeno expected variables pass karna
+        res.render("dashboard", {
+            totalStudents,
+            totalCourses,
+            recentStudents
+        });
+    } catch (error) {
+        res.status(500).send("Unable to load dashboard: " + error.message);
+    }
 });
+
 connectDB();
