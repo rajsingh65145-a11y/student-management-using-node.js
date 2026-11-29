@@ -1,5 +1,6 @@
 const Student = require("../models/Student");
 
+
 // Create a new student
 const createStudent = async (req, res) => {
     try {
@@ -8,6 +9,8 @@ const createStudent = async (req, res) => {
 
         // Student ko database mein save karo
         const savedStudent = await student.save();
+
+// save ek method hai jo documnet ko mongodb me save karta hai
 
         res.status(201).json(savedStudent);
     } catch (error) {
@@ -64,7 +67,7 @@ const updateStudent = async (req, res) => {
 // Delete a student
 const deleteStudent = async (req, res) => {
     try {
-        const student = await Student.findByIdAndDelete(req.params.id);
+        const student = await Student.findByIdAndDelete(req.params.id);// FindBy ....  ye sab mongoose ke built in methods hai //
 
         if (!student) {
             return res.status(404).json({ message: "Student not found" });
