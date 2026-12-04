@@ -1,5 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
+
+const authRoutes = require("./routes/authRoutes");
 const studentRoutes = require("./routes/studentRoutes");
 const Student = require("./models/Student");
 const { renderDashboard } = require("./controllers/studentControllers");
@@ -11,7 +13,7 @@ app.use(express.json());// middleware intialise//
 app.use(express.urlencoded({ extended: true }));
 app.get("/", renderDashboard);
 app.use("/students", studentRoutes);
-
+app.use("/auth", authRoutes);
 // Set EJS as the view engine
 app.set("view engine", "ejs");
 //Matlab: public folder mein rakhi CSS, images aur browser-side JavaScript files ko browser access kar sakta hai.
